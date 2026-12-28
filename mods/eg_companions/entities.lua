@@ -173,6 +173,10 @@ if base_companion then
     -- Suppress mobs_redo health-colored nametag updates to prevent distance culling overrides
     base_companion.update_tag = function(self, newname) end
 
+    -- Companion destinations are the bed and plaque, never the owner.
+    base_companion.follow = ""
+    base_companion.follow_teleport = function(self) end
+
     local old_on_step = base_companion.on_step
     base_companion.on_step = function(self, dtime, moveresult)
         if self._sleeping then

@@ -139,7 +139,9 @@ function eg_companions.navigate_to(self, target_pos, phase)
         self._nav_target_phase = phase or self._current_phase
         self._nav_stuck_timer = 0
         self._nav_last_pos = current_pos
-        self.order = "follow"
+        -- Mobs Redo's "follow" targets the owner and may teleport to them.
+        -- "stand" also suppresses set_velocity(), so keep movement enabled.
+        self.order = "wander"
         return true
     else
         -- Fallback: move towards target directly with stuck timer fallback
@@ -148,6 +150,7 @@ function eg_companions.navigate_to(self, target_pos, phase)
         self._nav_target_phase = phase or self._current_phase
         self._nav_stuck_timer = 0
         self._nav_last_pos = current_pos
+        self.order = "wander"
         return false
     end
 end
@@ -406,9 +409,14 @@ function eg_companions.on_step(self, dtime)
         end
 
         local next_wp = self._nav_waypoints[1]
-        local dist_to_wp = vector.distance(pos, next_wp)
+        -- Path nodes use standing-node coordinates. The entity origin is
+        -- above its feet and can rise further while Mobs Redo jumps.
+        local dx, dz = pos.x - next_wp.x, pos.z - next_wp.z
+        local standing_y = pos.y + (self.base_colbox and self.base_colbox[2] or -1) + 0.5
+        local reached = dx * dx + dz * dz < 0.8 * 0.8
+            and math.abs(standing_y - next_wp.y) <= 1.5
 
-        if dist_to_wp < 0.8 then
+        if reached then
             table.remove(self._nav_waypoints, 1)
             self._nav_stuck_timer = 0
             if #self._nav_waypoints == 0 then
