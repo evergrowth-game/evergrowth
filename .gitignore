@@ -32,6 +32,9 @@ research/
 world.mt
 evergrowth.sh
 
+# Secrets
+github-recovery-codes.txt
+
 # Ignore all dotfiles and directories by default
 .*
 
@@ -41,3 +44,6 @@ evergrowth.sh
 !/.gitattributes
 !/.luacheckrc
 screenshots/
+
+# Any zip files
+*.zip
