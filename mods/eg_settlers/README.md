@@ -25,4 +25,4 @@ For technical architecture and design details, refer to the `docs/` directory:
 
 ## Future Plans
 
-The `future_plans/` directory contains feature roadmaps ([TODO.md](future_plans/TODO.md)), infrastructure ideas, and asset references for future settlement expansions.
+The `future_plans/` directory contains feature roadmaps ([Planning workspace](future_plans/README.md)), infrastructure ideas, and asset references for future settlement expansions.

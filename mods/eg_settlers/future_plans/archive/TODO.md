@@ -1,10 +1,12 @@
+> Historical planning record. Use [the board](Kanban.md) for current priorities. Completion marks reflect the original record.
+
 # Evergrowth Settlers Development TODO List
 
 This TODO list tracks the status of all planned features from the [Master Development Priorities](master_priority_list.md).
 
 ## Phase 1: Core Multiplayer Foundation (Complete)
 - [x] **Database Refactoring & Legacy Migration (Ownership)**
-  - [x] Update [settlement_db.lua](../api/settlement_db.lua) to store `owner` string and `associates` list.
+  - [x] Update [settlement_db.lua](../../api/settlement_db.lua) to store `owner` string and `associates` list.
   - [x] Add Access Control tab to Town Ledger to transfer ownership and manage authorized players.
   - [x] Add migration hook during database load to assign ownership of unowned legacy settlements to the host player.
 - [x] **Formspec & Interface Protection**
@@ -64,7 +66,7 @@ This TODO list tracks the status of all planned features from the [Master Develo
 - [x] **Humanoid Guard Shift Expansion:** Day/Night alternating shifts and alarm wakeups implemented in `eg_settlers`.
 - [x] **Construct Companions (`eg_constructs`):** Mobile expedition companions (Clay Golem & Combat Drone) spun off into dedicated standalone mod `eg_constructs` with 16-slot pack inventories, player following, and raider crowd control.
 
-## Phase 5: NPC Daily Schedules & Pathfinding ([npc_schedules_design.md](npc_schedules_design.md))
+## Phase 5: NPC Daily Schedules & Pathfinding ([npc_schedules_design.md](../designs/npc_schedules_design.md))
 - [x] **Pathfinding Engine Wrapper (`navigate_to`)**
   - [x] Implement `eg_settlers.navigate_to(self, target_pos)` wrapping `core.find_path(..., "A*_noprefetch")`.
   - [x] Implement pre-pathing and waypoint door/gate detection and auto-open/close logic via `doors.get(pos)`.
@@ -80,7 +82,7 @@ This TODO list tracks the status of all planned features from the [Master Develo
   - [x] Set 90° pitch rotation (`{x = math.pi/2, y = yaw, z = 0}`), disable physical collisions, and freeze mob AI loops during sleep.
   - [x] Apply slowed-down 6 FPS idle animation for calm breathing effect.
 
-## Phase 6: Settler Death Management & Remains ([settler_death_mechanic.md](settler_death_mechanic.md))
+## Phase 6: Settler Death Management & Remains ([settler_death_mechanic.md](../designs/settler_death_mechanic.md))
 - [ ] **Incident Logging & Graveyard UI**
   - [ ] Persistent 25-entry rolling log in `settlement_db.lua` recording killer (Player, Mob, Environment), timestamp, and location.
   - [ ] Town Ledger Graveyard tab interface to inspect casualties and remains coordinates.

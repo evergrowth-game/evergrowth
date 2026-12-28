@@ -1,0 +1,14 @@
+/* Keep linked card titles readable in the Kanban board. */
+.kanban-plugin a.internal-link,
+.kanban-plugin__item a.internal-link,
+.kanban-plugin__table-wrapper a.internal-link {
+  color: var(--text-normal);
+  text-decoration: none;
+}
+
+.kanban-plugin a.internal-link:hover,
+.kanban-plugin__item a.internal-link:hover,
+.kanban-plugin__table-wrapper a.internal-link:hover {
+  color: var(--text-accent);
+  text-decoration: underline;
+}

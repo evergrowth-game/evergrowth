@@ -1,3 +1,5 @@
+> Historical planning record. Use [the board](Kanban.md) for current priorities. Completion marks reflect the original record.
+
 # Evergrowth Settlers: Master Development Priorities
 
 This document consolidates all planned features, multiplayer fixes, and infrastructure ideas into a single, logically ordered priority list. Features are organized by dependency, with core foundational systems prioritized first.
@@ -20,7 +22,7 @@ This document consolidates all planned features, multiplayer fixes, and infrastr
    * Change the NPC removal/relocation logic to check if the player is the owner or an associate of the town, rather than checking for admin privileges.
 
 ## Phase 2: Settler Infrastructure, Job Blocks & Unified Contracts
-*Overhauling villager housing, workstation nodes, environment validation, population caps, and contract consolidation. For full technical specs, see [settler_infrastructure_design.md](settler_infrastructure_design.md).*
+*Overhauling villager housing, workstation nodes, environment validation, population caps, and contract consolidation. The original roadmap referenced `settler_infrastructure_design.md`, which is absent from this folder.*
 
 5. **Dual Tethering (Workstation + Bed Node):**
    * Settlers hold two tether positions: `job_pos` (Job Block for 06:00–18:00 daytime work) and `home_pos` (Bed node `group:bed` for 18:00–06:00 indoor night standing shelter).
@@ -46,7 +48,7 @@ This document consolidates all planned features, multiplayer fixes, and infrastr
 9. **Incident Logging (Graveyard):** 
    * Implement a persistent log in the settlement database to track settler deaths.
    * Cache the `puncher` in `on_punch` and determine the cause of death in `on_die` (player, mob, or environment). 
-   * Add an interface to the Town Ledger for the owner to review this log. *(Note: Advanced Unburied Remains & Shade mechanics are detailed in [settler_death_mechanic.md](settler_death_mechanic.md) as a future add-on).*
+   * Add an interface to the Town Ledger for the owner to review this log. *(Note: Advanced Unburied Remains & Shade mechanics are detailed in [settler_death_mechanic.md](../designs/settler_death_mechanic.md) as a future add-on).*
 10. **Proportional Justice System (NPC Damage Deterrence):**
     * Track damage dealt by players and apply consequences based on severity (Accident vs. Assault vs. Murder).
     * **Guard Retaliation (Alarm System):** Implement a distress call in `on_punch` that overrides the vision limits of nearby guards, alerting them to attack the offender.
@@ -63,7 +65,7 @@ This document consolidates all planned features, multiplayer fixes, and infrastr
 13. **Combat Drone (`eg_constructs:combat_drone`):**
     * Ranged laser skirmisher companion with detached pack inventory and follow/stand toggling.
 
-## Phase 5: NPC Daily Schedules & Pathfinding ([npc_schedules_design.md](npc_schedules_design.md))
+## Phase 5: NPC Daily Schedules & Pathfinding ([npc_schedules_design.md](../designs/npc_schedules_design.md))
 *Dynamic daily schedules, C++ A* pathfinding, and obstacle-aware navigation between beds and job blocks.*
 
 14. **Lightweight Pathfinding Wrapper (`navigate_to`):**
@@ -75,7 +77,7 @@ This document consolidates all planned features, multiplayer fixes, and infrastr
 16. **Inter-Settler Social Visits:**
     * Scheduled visits to public nodes (Granary, Town Center, Tavern) during the midday break.
 
-## Phase 6: Settler Death Management & Remains ([settler_death_mechanic.md](settler_death_mechanic.md))
+## Phase 6: Settler Death Management & Remains ([settler_death_mechanic.md](../designs/settler_death_mechanic.md))
 *Death tracking, graveyard records, and the unburied remains burial/cremation mechanic.*
 
 17. **Incident Logging & Graveyard UI:**
