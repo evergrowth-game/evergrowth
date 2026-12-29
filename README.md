@@ -47,6 +47,12 @@ The included `evergrowth.sh` helper script streamlines common development, playi
 # Deploy main (stable) to Luanti and launch the game
 ./evergrowth.sh play
 
+# Create a release ZIP from a Git ref (default output: evergrowth-<REF>.zip)
+./evergrowth.sh package <REF> [OUTPUT_PATH]
+
+# From a source checkout, run the packaging utility directly
+./utils/package_release.sh <REF> [OUTPUT_PATH]
+
 # Render a 2D map of a world using minetestmapper (default output: ~/Desktop)
 ./evergrowth.sh map [WORLD] [OUTPUT_PATH]
 
