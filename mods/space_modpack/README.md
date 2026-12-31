@@ -16,8 +16,9 @@ mods/space_modpack/
 ├── spacesuit_tweaks/      # Cold-gas EVA Thrusters, auto-refueling, zero-g fall mitigation
 ├── vacuum/                # Vacuum air physics, pressure loss, hull sealing
 ├── vacuum_tweaks/         # Vacuum sealing hooks and node integrations
-└── tests/                 # Automated standalone regression test suites
 ```
+
+Standalone regression test suites live at repository root under `tests/space_modpack/`.
 
 ---
 
