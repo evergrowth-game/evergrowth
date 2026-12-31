@@ -204,6 +204,74 @@ local item_docs = {
 		longdesc = "A specialized compass calibrated to point directly toward the coordinates of your last death location.",
 		usagehelp = "Hold in hand or keep in inventory to follow the needle toward your lost items.",
 	},
+
+	-- ==========================================
+	-- 9. Space Exploration & Starship Items
+	-- ==========================================
+	["spacesuit:helmet"] = {
+		longdesc = "A reinforced atmospheric helmet equipped with a sealed visor and life support connectors. Protects against vacuum suffocation when worn with the full spacesuit set.",
+		usagehelp = "Equip in the 3D Armor inventory slot.",
+	},
+	["spacesuit:chestplate"] = {
+		longdesc = "A pressurized spacesuit chestpiece integrated with dual air tanks. Supplies oxygen in vacuum environments (Y >= 1,000) and underwater.",
+		usagehelp = "Equip in the 3D Armor inventory slot.",
+	},
+	["spacesuit:pants"] = {
+		longdesc = "Pressurized carbon-reinforced spacesuit leggings providing atmospheric insulation.",
+		usagehelp = "Equip in the 3D Armor inventory slot.",
+	},
+	["spacesuit:boots"] = {
+		longdesc = "Heavy magnetic boots providing traction and shielding in vacuum and low-gravity environments.",
+		usagehelp = "Equip in the 3D Armor inventory slot.",
+	},
+	["spacesuit_tweaks:eva_thruster"] = {
+		longdesc = "A handheld thruster for maneuvering and velocity stabilization in zero-g orbital space.",
+		usagehelp = "Works in space (Y >= 1,000). Hold Space to fly up or slow a fall, hold Shift to fly down, and use WASD to glide around. Left-click for a quick boost forward. Consumes internal propellant or inventory Compressed Air (Air Bottles, Air Tanks). Right-click to refuel from inventory, or combine with an Air Bottle or Air Tank in the crafting grid.",
+	},
+	["jumpdrive_tweaks:beacon"] = {
+		longdesc = "A beacon marker that displays a waypoint on your screen so you can find your ship in space.",
+		usagehelp = "Place on a ship or base. Right-click to name it and set a channel frequency.",
+	},
+	["jumpdrive_tweaks:quantum_tether"] = {
+		longdesc = "An emergency recall device that teleports you back to a ship beacon.",
+		usagehelp = "Right-click to select a beacon channel. Sneak + right-click to teleport back to the ship beacon.",
+	},
+	["jumpdrive:engine"] = {
+		longdesc = "The central jump engine block of a starship. Computes destination coordinates, drains electrical power and jump fuel, and jumps the vessel and passengers across space.",
+		usagehelp = "Place inside your starship hull. Right-click to open the navigation console, enter coordinates, and initiate jumps.",
+	},
+	["jumpdrive:backbone"] = {
+		longdesc = "A high-tensile structural backbone block. Forms the structural spine of starships and extends the 3-meter jump envelope to distant hull sections, booms, and wings.",
+		usagehelp = "Build in continuous lines connected directly or indirectly to the Jumpdrive Engine. All ship components must remain within 3 meters of a backbone block.",
+	},
+	["jumpdrive_tweaks:fuel_tank"] = {
+		longdesc = "A heavy-duty cryogenic storage cylinder for starship propellants (Hydrogen or Petrochemicals). Must be installed on a vessel and filled to allow Jumpdrive jumps.",
+		usagehelp = "Place within your starship hull. Right-click with fuel canisters/cylinders to refill manually, or connect adjacent to a Starship Fuel Port to fill via a Techage pipe network.",
+	},
+	["jumpdrive_tweaks:fuel_port"] = {
+		longdesc = "A specialized Starship Liquid Fuel Port that interfaces with Techage pipe networks. Automatically decouples safely upon starship jump without liquid spillage.",
+		usagehelp = "Mount on the starship hull or docking cradle. Connect Techage liquid pipes to transfer fuel into adjacent fuel tanks.",
+	},
+	["jumpdrive_tweaks:ice_melter"] = {
+		longdesc = "An onboard thermal melting device that processes harvested comet ice into pure liquid water for starship life support and fuel electrolyzers.",
+		usagehelp = "Place within the starship and insert comet ice into the upper input slot. Connect a Techage liquid pipe to draw output water into connected storage tanks or electrolyzers.",
+	},
+	["other_worlds_tweaks:comet_ice"] = {
+		longdesc = "Pure frozen volatiles harvested from glacial asteroids in orbital space.",
+		usagehelp = "Can be processed in the Starship Thermal Ice Melter or TechAge furnaces into pure liquid water.",
+	},
+	["jumpdrive_tweaks:bridge_console"] = {
+		longdesc = "A dedicated 3D cockpit navigation terminal desk. Proxies coordinate settings, waypoint presets, beacon navigation, and propellant telemetry directly to the vessel's Jumpdrive Core.",
+		usagehelp = "Place on the starship bridge connected to the hull or backbone network. Right-click to open navigation flight controls or punch with an empty hand to engage hyperjump.",
+	},
+	["jumpdrive_tweaks:jump_lever"] = {
+		longdesc = "A physical wall/console-mounted toggle lever for instant tactile hyperjump execution without opening graphical interfaces.",
+		usagehelp = "Mount on the vessel bridge connected to the hull or backbone. Right-click or punch with an empty hand to engage jump. Automatically resets after jump translation completes or aborts with an audio tone if preflight checks fail.",
+	},
+	["jumpdrive_tweaks:rangefinder"] = {
+		longdesc = "An optical targeting rangefinder with a 1,500m raycast range. Computes collision-free standoff waypoints based on vessel dimensions and locks coordinates directly into the jump engine.",
+		usagehelp = "Right-click the Jump Core or Bridge Console to link. Point at a celestial body, asteroid, or vessel and right-click to program standoff jump coordinates. Sneak + right-click to cycle standoff safety margins.",
+	},
 }
 
 -- Apply doc_items fields on loaded items

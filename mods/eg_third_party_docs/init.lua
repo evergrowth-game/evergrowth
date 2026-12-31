@@ -513,7 +513,167 @@ doc.add_entry("techage_industry", "power_grids", {
 })
 
 -- ==========================================
--- 7. CATEGORY ORDERING
+-- 7. CATEGORY: Space & Starships
+-- ==========================================
+if minetest.get_modpath("other_worlds") or minetest.get_modpath("vacuum") or minetest.get_modpath("jumpdrive") then
+	doc.add_category("space_exploration", {
+		name = "Space & Starships",
+		description = "Guide to vacuum survival, celestial orbital realms, asteroid mining, and jumpdrive-powered starship engineering.",
+		build_formspec = doc.entry_builders.text_and_gallery,
+	})
+
+	if minetest.get_modpath("vacuum") or minetest.get_modpath("spacesuit") then
+		doc.add_entry("space_exploration", "vacuum_survival", {
+			name = "Vacuum Survival & Life Support",
+			data = {
+				text = "The upper atmosphere (above Y = 1,000) transitions into a deadly vacuum:\n\n" ..
+					"• Vacuum Hazards:\n" ..
+					"Exposure to vacuum causes rapid suffocation damage unless protected by a complete, pressurized spacesuit.\n\n" ..
+					"• Spacesuit Equipment:\n" ..
+					"Equip a Spacesuit Helmet, Chestplate with Air Tanks, Leggings, and Boots in your 3D Armor inventory. The integrated air tanks supply breathable oxygen in vacuum and deep underwater.\n\n" ..
+					"• Low Gravity:\n" ..
+					"Gravitational pull in orbital space (Y >= 1,000) is reduced to 35% of terrestrial gravity. Be cautious when leaping across asteroid voids.\n\n" ..
+					"• Autonomous Constructs:\n" ..
+					"Clay Golems and Combat Drones (eg_constructs) do not require oxygen and are naturally immune to vacuum damage.",
+				images = {
+					{ image = "spacesuit:helmet", imagetype = "item", caption = "Spacesuit Helmet" },
+					{ image = "spacesuit:chestplate", imagetype = "item", caption = "Pressurized Suit" },
+					{ image = "spacesuit:pants", imagetype = "item", caption = "Spacesuit Pants" },
+					{ image = "spacesuit:boots", imagetype = "item", caption = "Spacesuit Boots" },
+				},
+			},
+		})
+	end
+
+	if minetest.get_modpath("spacesuit_tweaks") or minetest.get_modpath("jumpdrive_tweaks") then
+		doc.add_entry("space_exploration", "eva_and_navigation", {
+			name = "Thrusters, Beacons & Waypoints",
+			data = {
+				text = "Getting around in space:\n\n" ..
+					"• EVA Thruster:\n" ..
+					"Hold this item while in space (Y >= 1,000) to maneuver:\n" ..
+					"  - Space: Fly up or slow down your fall. Use in bursts.\n" ..
+					"  - Shift (Sneak): Fly down\n" ..
+					"  - WASD: Move around in the air\n" ..
+					"  - Left-Click: Quick boost forward\n" ..
+					"  - Right-Click: Refuel propellant tank from inventory using Compressed Air (Air Bottles or Air Tanks).\n" ..
+					"  - Crafting Grid: Place worn thruster + Air Bottle or Air Tank in crafting grid to recharge.\n" ..
+					"  Auto-refuels from inventory when depleted if air bottles or air tanks are present.\n\n" ..
+					"• Ship Beacon:\n" ..
+					"Place this on your ship so you don't lose it in space. Right-click to set a channel and name. It puts a waypoint on your screen showing the direction and distance to your ship from anywhere in space.\n\n" ..
+					"• Quantum Tether:\n" ..
+					"An emergency return tool. Right-click to pick a ship beacon, then sneak + right-click to teleport back to that beacon.",
+				images = {
+					{ image = "spacesuit_tweaks:eva_thruster", imagetype = "item", caption = "EVA Thruster" },
+					{ image = "jumpdrive_tweaks:beacon", imagetype = "item", caption = "Ship Beacon" },
+					{ image = "jumpdrive_tweaks:quantum_tether", imagetype = "item", caption = "Quantum Tether" },
+				},
+			},
+		})
+	end
+
+	if minetest.get_modpath("other_worlds") then
+		doc.add_entry("space_exploration", "celestial_bodies", {
+			name = "Celestial Realms & Asteroid Mining",
+			data = {
+				text = "Orbital space contains vast asteroid clusters, planetary rings, and planetary moons:\n\n" ..
+					"• Orbital Layers:\n" ..
+					"- Terrestrial Atmosphere: Y = -30,000 to 999\n" ..
+					"- Orbital Asteroid Belt: Y = 1,000 to 3,500 (Rich Ore Asteroids, Comet Ice)\n" ..
+					"- Moon / Satellite Orbit: Y = 4,000 to 6,500 (Craters, Moon Dust, Basalt)\n" ..
+					"- Red Planet / Mars Orbit: Y = 7,000 to 9,500\n\n" ..
+					"• Comet Ice:\n" ..
+					"Mined from glacial asteroids. Comet ice can be melted in Techage furnaces or industrial cookers into pure liquid water.\n\n" ..
+					"• Enriched Asteroid Ores:\n" ..
+					"Asteroid cores contain dense deposits of Diamond, Mese Crystals, Gold, Egerum, Februm, Copper, Tin, Iron, and Coal.",
+				images = {
+					{ image = "asteroid:dust", imagetype = "item", caption = "Asteroid Dust" },
+					{ image = "other_worlds_tweaks:rich_diamond_ore", imagetype = "item", caption = "Rich Diamond Ore" },
+					{ image = "other_worlds_tweaks:comet_ice", imagetype = "item", caption = "Comet Ice" },
+				},
+			},
+		})
+	end
+
+	if minetest.get_modpath("jumpdrive") then
+		doc.add_entry("space_exploration", "starship_construction", {
+			name = "Spacecraft Materials & Hull Spine",
+			data = {
+				text = "Starships are built around a central structural backbone and validated dynamically upon hyperjump:\n\n" ..
+					"• Backbone Proximity Envelope:\n" ..
+					"All spacecraft blocks must be within 3 meters (D <= 3) of at least one connected Jumpdrive Backbone, Engine, or Fuel Port. Run structural backbone lines along wings, booms, and extended hulls to keep distant sections connected.\n\n" ..
+					"• Acceptable Building Materials:\n" ..
+					"  - Metals & Structural Blocks: Steel, copper, bronze, gold, tin, obsidian blocks (*_block), building_blocks, and basic_materials.\n" ..
+					"  - Masonry: Stone bricks (*brick), cobblestone (*cobble), stairs, and walls.\n" ..
+					"  - Transparency: Glass (*glass), obsidian glass, and window panes (group:pane).\n" ..
+					"  - Timber & Interior: Crafted wood planks (*_wood, *_plank, *_floor), doors, gates, chests, beds, vessels, carpets, and wool.\n" ..
+					"  - Space & Industrial Systems: All Jumpdrive components, TechAge machines, solar panels, inverters, accumulators, cables, pipes, and tanks.\n\n" ..
+					"• Excluded Planetary Terrain (Left Behind on Surface):\n" ..
+					"Natural raw stone, dirt, sand, gravel, clay, wild tree logs (groups.tree), leaves, natural ice, surface water, and lava cannot be jumped and are safely filtered out, allowing starships to land on planetary terrain without cutting chunks out of the planet.",
+				images = {
+					{ image = "jumpdrive:engine", imagetype = "item", caption = "Jumpdrive Engine" },
+					{ image = "jumpdrive:backbone", imagetype = "item", caption = "Structural Backbone" },
+					{ image = "default:steelblock", imagetype = "item", caption = "Metal Hull Plating" },
+					{ image = "default:glass", imagetype = "item", caption = "Reinforced Glass" },
+				},
+			},
+		})
+
+		doc.add_entry("space_exploration", "jumpdrive_navigation", {
+			name = "Flight Protocols & Jump Navigation",
+			data = {
+				text = "Operating starships and navigating interplanetary space:\n\n" ..
+					"• Propellant & Power Scaling:\n" ..
+					"Jump power scales with vessel mass and jump distance. The drive draws fuel exclusively from connected Starship Fuel Tanks (jumpdrive_tweaks:fuel_tank) filled with Hydrogen or Petrochemicals. Tanks can be filled manually with canisters or refueled through external Fuel Ports.\n\n" ..
+					"• Atmospheric Navigation Locks:\n" ..
+					"Hyperjumps below Y = 1,000 are restricted to vertical-only trajectories to prevent low-altitude atmospheric shearing:\n" ..
+					"  - Launch Protocol: Ascend vertically from the planetary surface to orbit (Y >= 1,000) before initiating horizontal maneuvers.\n" ..
+					"  - Entry Protocol: Cruise horizontally in orbit to align coordinates directly above your landing site, then execute a vertical descent.\n\n" ..
+					"• Uncharted Sector Emergence:\n" ..
+					"Entering coordinates in unexplored orbital sectors automatically triggers background sector emergence. Once generation completes, the vessel executes the jump automatically.\n\n" ..
+					"• Bridge Navigation Console & Cockpit Control:\n" ..
+					"The Bridge Navigation Console (jumpdrive_tweaks:bridge_console) decouples cockpit flight controls from the engine bay. Right-clicking the console accesses the full navigation terminal (coordinates, planetary presets, target beacons, and propellant telemetry) proxied directly to the remote Jumpdrive Core over the vessel backbone. Live infotext on the console displays vessel status (Ready, Charging, Fuel Low, or Error) in real time.\n\n" ..
+					"• Jump Lever:\n" ..
+					"The Jump Lever (jumpdrive_tweaks:jump_lever) is a wall/console physical switch for fast non-GUI jump execution. Engaging the lever verifies propellant and clearance before triggering translation, snapping back automatically upon arrival or aborting with an alert tone if preflight checks fail.\n\n" ..
+					"• Optical Rangefinder & Diegetic Navigation:\n" ..
+					"The Optical Rangefinder (jumpdrive_tweaks:rangefinder) allows pilots to lock onto distant asteroids, derelicts, and orbital stations up to 1,500m away. Right-clicking an object calculates a collision-free standoff waypoint based on the vessel's hull dimensions and programs the jump coordinates into the linked engine. Punching the Jumpdrive Core or Bridge Console directly executes the jump.\n\n" ..
+					"• Automatic Docking Decoupling:\n" ..
+					"Station docking lines connected to Starship Fuel Ports decouple automatically during hyperjump without fluid spillage or pipe damage.",
+				images = {
+					{ image = "jumpdrive_tweaks:bridge_console", imagetype = "item", caption = "Bridge Console" },
+					{ image = "jumpdrive_tweaks:jump_lever", imagetype = "item", caption = "Jump Lever" },
+					{ image = "jumpdrive:engine", imagetype = "item", caption = "Jumpdrive Core" },
+					{ image = "jumpdrive_tweaks:rangefinder", imagetype = "item", caption = "Optical Rangefinder" },
+					{ image = "jumpdrive_tweaks:fuel_tank", imagetype = "item", caption = "Fuel Tank" },
+					{ image = "jumpdrive_tweaks:fuel_port", imagetype = "item", caption = "Fuel Port" },
+					{ image = "jumpdrive_tweaks:beacon", imagetype = "item", caption = "Ship Beacon" },
+				},
+			},
+		})
+
+		doc.add_entry("space_exploration", "techage_continuity_isru", {
+			name = "Power Grid, TechAge Continuity & Life Support",
+			data = {
+				text = "Industrial automation and resource extraction aboard starships:\n\n" ..
+					"• TechAge State & Grid Continuity:\n" ..
+					"TechAge machines, liquid tanks, battery accumulators, and solar inverters retain their full operational states, fluid inventories, and energy buffers through hyperjumps. Cable and pipe networks automatically reconnect to adjacent ship components upon arrival.\n\n" ..
+					"• Orbital Solar Power:\n" ..
+					"TA4 solar generators operate at full capacity in orbital space vacuum (Y >= 1,000) regardless of atmospheric light diffusion.\n\n" ..
+					"• Starship Thermal Ice Melter:\n" ..
+					"Mined comet ice can be loaded into the Starship Thermal Ice Melter (jumpdrive_tweaks:ice_melter) to produce pure liquid water, supplying life support systems and feeding electrolyzers for onboard Hydrogen fuel production.",
+				images = {
+					{ image = "techage:ta4_solar_gen", imagetype = "item", caption = "TA4 Solar Array" },
+					{ image = "techage:ta4_tank", imagetype = "item", caption = "Liquid Tank" },
+					{ image = "jumpdrive_tweaks:ice_melter", imagetype = "item", caption = "Thermal Ice Melter" },
+					{ image = "techage:ta3_akku", imagetype = "item", caption = "Battery Accumulator" },
+				},
+			},
+		})
+	end
+end
+
+-- ==========================================
+-- 8. CATEGORY ORDERING
 -- ==========================================
 minetest.register_on_mods_loaded(function()
 	doc.set_category_order({
@@ -524,6 +684,7 @@ minetest.register_on_mods_loaded(function()
 		"combat",
 		"magic",
 		"vehicles",
+		"space_exploration",
 
 		-- Column 2: Advanced Systems & Settlements
 		"eg_settlers_guide",
@@ -537,6 +698,7 @@ minetest.register_on_mods_loaded(function()
 end)
 
 -- ==========================================
--- 8. ITEM ENCYCLOPEDIA OVERRIDES
+-- 9. ITEM ENCYCLOPEDIA OVERRIDES
 -- ==========================================
 dofile(minetest.get_modpath("eg_third_party_docs") .. "/item_docs.lua")
+
