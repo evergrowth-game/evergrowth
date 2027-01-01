@@ -1,6 +1,23 @@
 -- other_worlds_tweaks/asteroid_mapgen.lua
 -- Overhauls space asteroid and comet resource distribution with rich, balanced ores and exotic materials.
 
+-- Unregister upstream other_worlds asteroid generators while leaving other_worlds unmodified.
+-- Keeps redsky_asteroids.lua's surface decoration callback (mars grass and crystals) intact.
+if minetest.registered_on_generateds then
+	local removed = 0
+	for i = #minetest.registered_on_generateds, 1, -1 do
+		local fn = minetest.registered_on_generateds[i]
+		local info = debug.getinfo(fn, "S")
+		if info and info.source and info.source:find("other_worlds[/\\]asteroid_layer_helpers%.lua") then
+			table.remove(minetest.registered_on_generateds, i)
+			removed = removed + 1
+		end
+	end
+	if removed > 0 then
+		minetest.log("action", "[other_worlds_tweaks] Unregistered " .. removed .. " upstream other_worlds asteroid mapgen callbacks.")
+	end
+end
+
 local XMIN = -33000
 local XMAX = 33000
 local ZMIN = -33000
