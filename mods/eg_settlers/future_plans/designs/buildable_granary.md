@@ -8,16 +8,16 @@ Build a recognizable, stackable Granary from existing blocks. The existing `eg_s
 
 The closest reference in this installation is the [coal burner](../../../techage_modpack/techage/iron_age/coalburner.lua) used with the [melting pot](../../../techage_modpack/techage/iron_age/meltingpot.lua). The burner counts a vertical charcoal stack, checks the surrounding 3 × 3 cobblestone layers and records the height. Its behavior scales with the validated height.
 
-Use that construction pattern for the Granary. The player assembles a compact structure with repeatable layers. The anchor validates it and derives capacity from its height.
+Use that construction pattern for the Granary. The player assembles a structure with repeatable layers. The anchor validates it and derives capacity from its height.
 
 ## 2. Proposed Structure
 
-Use a 3 × 3 footprint with a floor, one or more wall layers and a roof.
+Use a 3 × 3 or 5x5 footprint with a floor, one or more wall layers and a roof.
 
-- Place the existing Granary node at the front center of the floor. Its facedir determines the front and the direction of the structure behind it.
+- Place the existing Granary node (that will later become the 'anchor' and player interface point) at the front center of the floor. Its facedir determines the front and the direction of the structure behind it.
 - Fill the other eight floor positions with accepted building blocks.
 - Above the floor, each storage layer has eight wall blocks around one empty center.
-- Finish with a solid 3 × 3 roof.
+- Finish with a solid 3 × 3 or 5x5 roof.
 - Start with 1–8 storage layers as proposed limits. These are tuning values, subject to playtesting.
 
 The player can access the anchor from the front. The enclosed center represents storage space. Decorative blocks outside the footprint do not affect capacity.
