@@ -1,4 +1,4 @@
--- mods/i_have_hands_tweaks/init.lua
+-- mods/eg_i_have_hands_tweaks/init.lua
 -- Fixes space vacuum placement, nil vector crashes, and altitude bounds in i_have_hands
 
 local data_storage = core.get_mod_storage()
@@ -544,7 +544,7 @@ minetest.register_on_dieplayer(function(ObjectRef, reason)
 	end
 end)
 
-i_have_hands_tweaks = {
+eg_i_have_hands_tweaks = {
 	find_empty_position = find_empty_position,
 	is_empty_or_buildable = is_empty_or_buildable,
 	placeDown = placeDown,

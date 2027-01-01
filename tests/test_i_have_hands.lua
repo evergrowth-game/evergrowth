@@ -133,14 +133,14 @@ print("Starting I Have Hands Space Compatibility Test Suite...")
 -- Load i_have_hands upstream
 dofile("mods/i_have_hands/init.lua")
 
--- Load i_have_hands_tweaks
-dofile("mods/i_have_hands_tweaks/init.lua")
+-- Load eg_i_have_hands_tweaks
+dofile("mods/eg_i_have_hands_tweaks/init.lua")
 
-local find_empty_position = i_have_hands_tweaks.find_empty_position
-local is_empty_or_buildable = i_have_hands_tweaks.is_empty_or_buildable
-local placeDown = i_have_hands_tweaks.placeDown
-local animatePlace = i_have_hands_tweaks.animatePlace
-local to_animate = i_have_hands_tweaks.to_animate
+local find_empty_position = eg_i_have_hands_tweaks.find_empty_position
+local is_empty_or_buildable = eg_i_have_hands_tweaks.is_empty_or_buildable
+local placeDown = eg_i_have_hands_tweaks.placeDown
+local animatePlace = eg_i_have_hands_tweaks.animatePlace
+local to_animate = eg_i_have_hands_tweaks.to_animate
 
 -- Test 1: find_empty_position in high-altitude space (Y=1200)
 local space_pos = { x = 10, y = 1200, z = 20 }
