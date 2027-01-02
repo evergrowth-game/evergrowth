@@ -337,6 +337,21 @@ if jumpdrive then
 
 		local delta_vector = vector.subtract(destination, source)
 		ship_scan = ship_scan or jumpdrive_tweaks.scan_spacecraft(source)
+		if source.y < 1000 and destination.y >= 1000 then
+			if not ship_scan.ship_stand_y then
+				return {
+					success = false,
+					msg = "Surface launch requires Spacecraft Stands at the bottom of the ship, one node above the launchpad."
+				}
+			end
+			if ship_scan.ship_stand_error then
+				return {
+					success = false,
+					msg = "Invalid Spacecraft Stand placement: " .. ship_scan.ship_stand_error
+				}
+			end
+		end
+
 		local power_req = jumpdrive_tweaks.calculate_ship_power(ship_scan, distance)
 
 		-- Protection checks (selective for origin craft nodes and destination footprint)

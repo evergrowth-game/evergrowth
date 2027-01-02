@@ -62,6 +62,10 @@ local registered_nodes = {
 	["jumpdrive:engine"] = {description = "Engine"},
 	["jumpdrive:backbone"] = {description = "Backbone"},
 	["jumpdrive_tweaks:fuel_tank"] = {description = "Tank"},
+	["jumpdrive_tweaks:ship_stand"] = {
+		description = "Spacecraft Stand",
+		groups = {jumpdrive_ship_part = 1, jumpdrive_ship_stand = 1},
+	},
 	["jumpdrive_tweaks:bridge_console"] = {description = "Bridge Console", groups = {jumpdrive_ship_part = 1}},
 	["jumpdrive_tweaks:jump_lever"] = {description = "Jump Lever", groups = {jumpdrive_ship_part = 1}},
 	["jumpdrive_tweaks:jump_lever_on"] = {description = "Jump Lever Engaged", groups = {jumpdrive_ship_part = 1}},
@@ -899,6 +903,7 @@ run_test("Beacon Migration: Beacon coordinates migrate during ship jump", functi
 	local engine_pos = {x = 10, y = 20, z = 30}
 	local beacon_pos = {x = 11, y = 20, z = 30}
 	minetest.set_node(engine_pos, {name = "jumpdrive:engine"})
+	minetest.set_node({x = 10, y = 19, z = 30}, {name = "jumpdrive_tweaks:ship_stand"})
 	minetest.set_node(beacon_pos, {name = "jumpdrive_tweaks:beacon"})
 
 	local meta = minetest.get_meta(engine_pos)
@@ -1126,6 +1131,58 @@ run_test("Earth Ground Surface Separation: Parked vessel excludes touching dirt,
 	assert_false(scan.mask[minetest.hash_node_position({x = 0, y = 8, z = 0})], "Dirt underground excluded")
 	assert_false(scan.mask[minetest.hash_node_position({x = 0, y = 7, z = 0})], "Stone underground excluded")
 	assert_eq(scan.node_count, 3, "Only 3 ship blocks captured")
+end)
+
+run_test("Ship Stands: Keep launchpad and attached ground services below stand plane", function()
+	world_nodes = {}
+	local engine_pos = {x = 0, y = 103, z = 0}
+	local stand_pos = {x = 0, y = 101, z = 0}
+	local pad_pos = {x = 0, y = 100, z = 0}
+	local cable_pos = {x = 1, y = 100, z = 0}
+	local pipe_pos = {x = -1, y = 100, z = 0}
+	minetest.set_node(engine_pos, {name = "jumpdrive:engine"})
+	minetest.set_node({x = 0, y = 104, z = 0}, {name = "jumpdrive:backbone"})
+	minetest.set_node({x = 0, y = 102, z = 0}, {name = "techpack_stairway:lattice"})
+	minetest.set_node(stand_pos, {name = "jumpdrive_tweaks:ship_stand"})
+	minetest.set_node(pad_pos, {name = "basic_materials:concrete_block"})
+	minetest.set_node(cable_pos, {name = "techage:electric_cableS"})
+	minetest.set_node(pipe_pos, {name = "techage:ta3_pipeS"})
+
+	local scan = jumpdrive_tweaks.scan_spacecraft(engine_pos, 5)
+
+	assert_eq(scan.ship_stand_y, 101, "stand row establishes the ship/ground boundary")
+	assert_true(scan.mask[minetest.hash_node_position(stand_pos)], "ship stand moves with the ship")
+	assert_true(scan.mask[minetest.hash_node_position({x = 0, y = 102, z = 0})], "foot above stand moves")
+	assert_false(scan.mask[minetest.hash_node_position(pad_pos)], "launchpad below stand stays")
+	assert_false(scan.mask[minetest.hash_node_position(cable_pos)], "ground power cable below stand stays")
+	assert_false(scan.mask[minetest.hash_node_position(pipe_pos)], "ground fuel pipe below stand stays")
+	assert_eq(scan.min_pos.y, 101, "movement bounds begin at stand row")
+	assert_eq(scan.node_count, 4, "only engine, backbone, foot, and stand count as ship")
+end)
+
+run_test("Ship Stands: Ordinary lattice does not define the boundary", function()
+	world_nodes = {}
+	local engine_pos = {x = 0, y = 103, z = 0}
+	local lattice_pos = {x = 0, y = 102, z = 0}
+	minetest.set_node(engine_pos, {name = "jumpdrive:engine"})
+	minetest.set_node({x = 0, y = 104, z = 0}, {name = "jumpdrive:backbone"})
+	minetest.set_node(lattice_pos, {name = "techpack_stairway:lattice"})
+
+	local scan = jumpdrive_tweaks.scan_spacecraft(engine_pos, 5)
+
+	assert_eq(scan.ship_stand_y, nil, "ordinary lattice is not a launch-boundary marker")
+	assert_true(scan.mask[minetest.hash_node_position(lattice_pos)], "ordinary lattice remains part of the ship")
+end)
+
+run_test("Surface Launch: Requires a valid spacecraft stand", function()
+	world_nodes = {}
+	local engine_pos = {x = 0, y = 20, z = 0}
+	minetest.set_node(engine_pos, {name = "jumpdrive:engine"})
+
+	local preflight = jumpdrive.preflight_check(engine_pos, {x = 0, y = 1200, z = 0}, 5, "tester")
+
+	assert_false(preflight.success, "surface launch without stands is rejected")
+	assert_true(preflight.msg:find("Spacecraft Stands") ~= nil, "launch failure explains how to fix it")
 end)
 
 -- Test 24: Contiguous Hull & Truss Propagation

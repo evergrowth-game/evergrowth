@@ -601,13 +601,16 @@ if minetest.get_modpath("other_worlds") or minetest.get_modpath("vacuum") or min
 			data = {
 				text = "Starships are built around a central structural backbone and validated dynamically upon hyperjump:\n\n" ..
 					"• Backbone Proximity Envelope:\n" ..
-					"All spacecraft blocks must be within 3 meters (D <= 3) of at least one connected Jumpdrive Backbone, Engine, or Fuel Port. Run structural backbone lines along wings, booms, and extended hulls to keep distant sections connected.\n\n" ..
+					"All spacecraft blocks must be connected to the Jumpdrive backbone and within the configured capture radius (5 nodes by default) of a connected Jumpdrive Backbone, Engine, or Fuel Port. Run structural backbone lines along wings, booms, and extended hulls to keep distant sections connected.\n\n" ..
+					"• Surface Launch Boundary:\n" ..
+					"Place jumpdrive_tweaks:ship_stand blocks at the bottom of the ship's landing feet, all at the same height and one node above the launchpad. The stands move with the ship; blocks below their row, including the launchpad, stay behind. Keep the engine and backbone above the stands. Surface launches require at least one valid stand.\n\n" ..
 					"• Acceptable Building Materials:\n" ..
 					"  - Metals & Structural Blocks: Steel, copper, bronze, gold, tin, obsidian blocks (*_block), building_blocks, and basic_materials.\n" ..
 					"  - Masonry: Stone bricks (*brick), cobblestone (*cobble), stairs, and walls.\n" ..
 					"  - Transparency: Glass (*glass), obsidian glass, and window panes (group:pane).\n" ..
 					"  - Timber & Interior: Crafted wood planks (*_wood, *_plank, *_floor), doors, gates, chests, beds, vessels, carpets, and wool.\n" ..
 					"  - Space & Industrial Systems: All Jumpdrive components, TechAge machines, solar panels, inverters, accumulators, cables, pipes, and tanks.\n\n" ..
+					"Disconnect any TechAge fuel pipes or electrical cables connecting the ship to ground infrastructure before launch. Onboard pipes and cables can travel with the ship.\n\n" ..
 					"• Excluded Planetary Terrain (Left Behind on Surface):\n" ..
 					"Natural raw stone, dirt, sand, gravel, clay, wild tree logs (groups.tree), leaves, natural ice, surface water, and lava cannot be jumped and are safely filtered out, allowing starships to land on planetary terrain without cutting chunks out of the planet.",
 				images = {
@@ -627,7 +630,7 @@ if minetest.get_modpath("other_worlds") or minetest.get_modpath("vacuum") or min
 					"Jump power scales with vessel mass and jump distance. Each hydrogen unit supplies 400 EU; for example, an R=11 ship uses 328 hydrogen for a 1,190 m jump. The drive draws fuel exclusively from connected Starship Fuel Tanks (jumpdrive_tweaks:fuel_tank). Tanks can be filled manually with hydrogen canisters or refueled through external Fuel Ports.\n\n" ..
 					"• Atmospheric Navigation Locks:\n" ..
 					"Hyperjumps below Y = 1,000 are restricted to vertical-only trajectories to prevent low-altitude atmospheric shearing:\n" ..
-					"  - Launch Protocol: Ascend vertically from the planetary surface to orbit (Y >= 1,000) before initiating horizontal maneuvers.\n" ..
+					"  - Launch Protocol: Install valid Spacecraft Stands, disconnect ground-connected fuel pipes and electrical cables, then ascend vertically to orbit (Y >= 1,000) before initiating horizontal maneuvers.\n" ..
 					"  - Entry Protocol: Cruise horizontally in orbit to align coordinates directly above your landing site, then execute a vertical descent.\n\n" ..
 					"• Uncharted Sector Emergence:\n" ..
 					"Entering coordinates in unexplored orbital sectors automatically triggers background sector emergence. Once generation completes, the vessel executes the jump automatically.\n\n" ..
@@ -637,8 +640,8 @@ if minetest.get_modpath("other_worlds") or minetest.get_modpath("vacuum") or min
 					"The Jump Lever (jumpdrive_tweaks:jump_lever) is a wall/console physical switch for fast non-GUI jump execution. Engaging the lever verifies propellant and clearance before triggering translation, snapping back automatically upon arrival or aborting with an alert tone if preflight checks fail.\n\n" ..
 					"• Optical Rangefinder & Diegetic Navigation:\n" ..
 					"The Optical Rangefinder (jumpdrive_tweaks:rangefinder) allows pilots to lock onto distant asteroids, derelicts, and orbital stations up to 1,500m away. Right-clicking an object calculates a collision-free standoff waypoint based on the vessel's hull dimensions and programs the jump coordinates into the linked engine. Punching the Jumpdrive Core or Bridge Console directly executes the jump.\n\n" ..
-					"• Automatic Docking Decoupling:\n" ..
-					"Station docking lines connected to Starship Fuel Ports decouple automatically during hyperjump without fluid spillage or pipe damage.",
+					"• Prelaunch Service Disconnect:\n" ..
+					"Ground-connected fuel pipes and electrical cables are not automatically disconnected. Remove the ground-side connections before launching; the Spacecraft Stand boundary leaves the launchpad below the stands in place.",
 				images = {
 					{ image = "jumpdrive_tweaks:bridge_console", imagetype = "item", caption = "Bridge Console" },
 					{ image = "jumpdrive_tweaks:jump_lever", imagetype = "item", caption = "Jump Lever" },

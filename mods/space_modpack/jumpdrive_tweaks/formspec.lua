@@ -85,7 +85,13 @@ jumpdrive.update_formspec = function(meta, pos)
 		local delta_vec = vector.subtract(target_pos, pos)
 		local is_empty, empty_msg = jumpdrive_tweaks.is_ship_target_empty(ship_scan, delta_vec)
 
-		if (pos.y < 1000 or target_pos.y < 1000) and (pos.x ~= target_pos.x or pos.z ~= target_pos.z) then
+		if pos.y < 1000 and target_pos.y >= 1000 and not ship_scan.ship_stand_y then
+			status_text = "LAUNCH STANDS REQUIRED"
+			status_color = "#f59e0b" -- Amber
+		elseif pos.y < 1000 and target_pos.y >= 1000 and ship_scan.ship_stand_error then
+			status_text = "INVALID LAUNCH STANDS"
+			status_color = "#ef4444" -- Red
+		elseif (pos.y < 1000 or target_pos.y < 1000) and (pos.x ~= target_pos.x or pos.z ~= target_pos.z) then
 			if pos.y < 1000 and target_pos.y < 1000 then
 				status_text = "ATMOSPHERIC LOCK: VERTICAL ONLY (Y<1000)"
 			elseif pos.y < 1000 then

@@ -244,13 +244,17 @@ local item_docs = {
 		longdesc = "A high-tensile structural backbone block. Forms the structural spine of starships and extends the 3-meter jump envelope to distant hull sections, booms, and wings.",
 		usagehelp = "Build in continuous lines connected directly or indirectly to the Jumpdrive Engine. All ship components must remain within 3 meters of a backbone block.",
 	},
+	["jumpdrive_tweaks:ship_stand"] = {
+		longdesc = "A launch-boundary marker installed at the bottom of a spacecraft landing foot. The stand moves with the ship; blocks below its row remain at the launch site.",
+		usagehelp = "Place one or more stands at the lowest point of the ship, all at the same height and one node above the launchpad. Disconnect ground-connected fuel pipes and power cables before surface launch.",
+	},
 	["jumpdrive_tweaks:fuel_tank"] = {
 		longdesc = "A heavy-duty cryogenic storage cylinder for hydrogen propellant. Must be installed on a vessel and filled to allow Jumpdrive jumps.",
 		usagehelp = "Place within your starship hull. Right-click with fuel canisters/cylinders to refill manually, or connect adjacent to a Starship Fuel Port to fill via a Techage pipe network.",
 	},
 	["jumpdrive_tweaks:fuel_port"] = {
-		longdesc = "A specialized Starship Liquid Fuel Port that interfaces with Techage pipe networks. Automatically decouples safely upon starship jump without liquid spillage.",
-		usagehelp = "Mount on the starship hull or docking cradle. Connect Techage liquid pipes to transfer fuel into adjacent fuel tanks.",
+		longdesc = "A specialized Starship Liquid Fuel Port that interfaces with TechAge pipe networks.",
+		usagehelp = "Mount on the starship hull and connect TechAge liquid pipes to transfer fuel into onboard tanks. Disconnect ground-connected pipes before launch.",
 	},
 	["jumpdrive_tweaks:ice_melter"] = {
 		longdesc = "An onboard thermal melting device that processes harvested comet ice into pure liquid water for starship life support and fuel electrolyzers.",

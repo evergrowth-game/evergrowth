@@ -364,6 +364,65 @@ function jumpdrive_tweaks.scan_spacecraft(engine_pos, capture_radius)
 		solid_count = solid_count + 1
 	end
 
+	local ship_stand_y
+	local highest_ship_stand_y
+	for _, pos in ipairs(ship_node_list) do
+		local node = minetest.get_node_or_nil(pos)
+		local nodedef = node and minetest.registered_nodes[node.name]
+		if nodedef and nodedef.groups and nodedef.groups.jumpdrive_ship_stand then
+			ship_stand_y = math.min(ship_stand_y or pos.y, pos.y)
+			highest_ship_stand_y = math.max(highest_ship_stand_y or pos.y, pos.y)
+		end
+	end
+
+	local ship_stand_error
+	if ship_stand_y then
+		if ship_stand_y ~= highest_ship_stand_y then
+			ship_stand_error = "All Spacecraft Stands must be placed at the same height."
+		elseif ship_stand_y >= engine_pos.y then
+			ship_stand_error = "Ship stands must be below the Jumpdrive Engine."
+		else
+			for _, pos in ipairs(backbone_nodes) do
+				if pos.y < ship_stand_y then
+					ship_stand_error = "Ship stands must be at or below every backbone block."
+					break
+				end
+			end
+		end
+	end
+
+	if ship_stand_y and not ship_stand_error then
+		ship_mask = {}
+		ship_node_list = {}
+		fuel_tanks = {}
+		solid_count = 0
+		min_pos = {x = engine_pos.x, y = engine_pos.y, z = engine_pos.z}
+		max_pos = {x = engine_pos.x, y = engine_pos.y, z = engine_pos.z}
+
+		for _, pos in ipairs(fill_queue) do
+			if pos.y >= ship_stand_y then
+				local hash = minetest.hash_node_position(pos)
+				if not ship_mask[hash] then
+					ship_mask[hash] = true
+					table.insert(ship_node_list, pos)
+					solid_count = solid_count + 1
+
+					local node = minetest.get_node_or_nil(pos)
+					if node and node.name == "jumpdrive_tweaks:fuel_tank" then
+						table.insert(fuel_tanks, pos)
+					end
+
+					min_pos.x = math.min(min_pos.x, pos.x)
+					min_pos.y = math.min(min_pos.y, pos.y)
+					min_pos.z = math.min(min_pos.z, pos.z)
+					max_pos.x = math.max(max_pos.x, pos.x)
+					max_pos.y = math.max(max_pos.y, pos.y)
+					max_pos.z = math.max(max_pos.z, pos.z)
+				end
+			end
+		end
+	end
+
 	-- Dimensions
 	local size_x = max_pos.x - min_pos.x + 1
 	local size_y = max_pos.y - min_pos.y + 1
@@ -384,6 +443,8 @@ function jumpdrive_tweaks.scan_spacecraft(engine_pos, capture_radius)
 		max_pos = max_pos,
 		size = {x = size_x, y = size_y, z = size_z},
 		effective_radius = effective_radius,
+		ship_stand_y = ship_stand_y,
+		ship_stand_error = ship_stand_error,
 	}
 end
 

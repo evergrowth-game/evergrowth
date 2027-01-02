@@ -51,6 +51,10 @@ In Evergrowth, Jumpdrive starship mechanics scale **sub-linearly with the cube r
 
 The 737-node reference ship has $R=11$. Its 1,190 m ascent to low orbit costs 328 hydrogen; a 4,000 m jump costs 1,100, and a 20,000 m jump costs 5,500.
 
+### Surface Launch Boundary
+
+Place `jumpdrive_tweaks:ship_stand` blocks at the bottom of the ship's landing feet, all at the same height and one node above the launchpad. The stands move with the ship; blocks below their row stay at the launch site. Surface launches require at least one valid stand, with the engine and backbone above it. Disconnect ground-connected TechAge fuel pipes and electrical cables before launch; onboard network lines can move with the ship.
+
 ### 3. Anti-Rocket Equation Scaling Advantage
 
 - **Fuel Storage**: Adds $+5,000\text{ units}$ of capacity linearly ($O(k)$) per `jumpdrive_tweaks:fuel_tank` node.
