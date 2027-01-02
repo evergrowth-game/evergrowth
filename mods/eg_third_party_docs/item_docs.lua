@@ -245,7 +245,7 @@ local item_docs = {
 		usagehelp = "Build in continuous lines connected directly or indirectly to the Jumpdrive Engine. All ship components must remain within 3 meters of a backbone block.",
 	},
 	["jumpdrive_tweaks:fuel_tank"] = {
-		longdesc = "A heavy-duty cryogenic storage cylinder for starship propellants (Hydrogen or Petrochemicals). Must be installed on a vessel and filled to allow Jumpdrive jumps.",
+		longdesc = "A heavy-duty cryogenic storage cylinder for hydrogen propellant. Must be installed on a vessel and filled to allow Jumpdrive jumps.",
 		usagehelp = "Place within your starship hull. Right-click with fuel canisters/cylinders to refill manually, or connect adjacent to a Starship Fuel Port to fill via a Techage pipe network.",
 	},
 	["jumpdrive_tweaks:fuel_port"] = {

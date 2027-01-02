@@ -624,7 +624,7 @@ if minetest.get_modpath("other_worlds") or minetest.get_modpath("vacuum") or min
 			data = {
 				text = "Operating starships and navigating interplanetary space:\n\n" ..
 					"• Propellant & Power Scaling:\n" ..
-					"Jump power scales with vessel mass and jump distance. The drive draws fuel exclusively from connected Starship Fuel Tanks (jumpdrive_tweaks:fuel_tank) filled with Hydrogen or Petrochemicals. Tanks can be filled manually with canisters or refueled through external Fuel Ports.\n\n" ..
+					"Jump power scales with vessel mass and jump distance. Each hydrogen unit supplies 400 EU; for example, an R=11 ship uses 328 hydrogen for a 1,190 m jump. The drive draws fuel exclusively from connected Starship Fuel Tanks (jumpdrive_tweaks:fuel_tank). Tanks can be filled manually with hydrogen canisters or refueled through external Fuel Ports.\n\n" ..
 					"• Atmospheric Navigation Locks:\n" ..
 					"Hyperjumps below Y = 1,000 are restricted to vertical-only trajectories to prevent low-altitude atmospheric shearing:\n" ..
 					"  - Launch Protocol: Ascend vertically from the planetary surface to orbit (Y >= 1,000) before initiating horizontal maneuvers.\n" ..

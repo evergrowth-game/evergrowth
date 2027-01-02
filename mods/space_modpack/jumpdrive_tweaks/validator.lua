@@ -3,7 +3,7 @@
 
 jumpdrive_tweaks = rawget(_G, "jumpdrive_tweaks") or {}
 
-local FUEL_TO_EU_RATIO = 50 -- 1 unit of propellant = 50 EU of jump power
+local FUEL_TO_EU_RATIO = 400 -- 1 unit of propellant = 400 EU of jump power
 
 -- Helper: Drain fuel strictly from tanks attached to the spacecraft
 local function charge_engine_from_tanks(engine_pos, ship_scan, target_eu)

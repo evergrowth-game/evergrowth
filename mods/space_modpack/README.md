@@ -35,25 +35,27 @@ In Evergrowth, Jumpdrive starship mechanics scale **sub-linearly with the cube r
 - **Jump Energy Demand**:
   $$\text{Energy (EU)} = 10 \cdot \text{Distance (m)} \cdot R$$
 - **Propellant Conversion Ratio**:
-  $$1\text{ Unit Propellant} = 50\text{ EU} \quad (\text{Fuel to EU Ratio})$$
+  $$1\text{ Unit Propellant} = 400\text{ EU} \quad (\text{Fuel to EU Ratio})$$
 - **Propellant Required per Jump**:
-  $$\text{Fuel Units} = \frac{10 \cdot \text{Distance} \cdot R}{50} = \frac{\text{Distance} \cdot R}{5}$$
+  $$\text{Fuel Units} = \left\lceil\frac{10 \cdot \text{Distance} \cdot R}{400}\right\rceil = \left\lceil\frac{\text{Distance} \cdot R}{40}\right\rceil$$
 
 ### 2. Vessel Classes & Fuel Consumption
 
 | Class | Solid Nodes ($N$) | Effective Radius ($R$) | Fuel / $1,000\text{m}$ Jump | Fuel / $4,000\text{m}$ Orbital Climb | Tank Equivalent ($5,000\text{u}$ / tank) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Scout / Probe** | $100$ | $6$ | $1,200\text{ u}$ | $4,800\text{ u}$ | $0.96\text{ tanks}$ |
-| **Refinery Explorer** | $300$ | $8$ | $1,600\text{ u}$ | $6,400\text{ u}$ | $1.28\text{ tanks}$ |
-| **Cruiser / Habitat** | $800$ | $12$ | $2,400\text{ u}$ | $9,600\text{ u}$ | $1.92\text{ tanks}$ |
-| **Heavy Dreadnought** | $3,000$ | $18$ | $3,600\text{ u}$ | $14,400\text{ u}$ | $2.88\text{ tanks}$ |
-| **Maximum Hull Cap** | $\ge 9,260$ | $25$ | $5,000\text{ u}$ | $20,000\text{ u}$ | $4.00\text{ tanks}$ |
+| **Scout / Probe** | $100$ | $6$ | $150\text{ u}$ | $600\text{ u}$ | $0.12\text{ tanks}$ |
+| **Refinery Explorer** | $300$ | $8$ | $200\text{ u}$ | $800\text{ u}$ | $0.16\text{ tanks}$ |
+| **Cruiser / Habitat** | $800$ | $12$ | $300\text{ u}$ | $1,200\text{ u}$ | $0.24\text{ tanks}$ |
+| **Heavy Dreadnought** | $3,000$ | $18$ | $450\text{ u}$ | $1,800\text{ u}$ | $0.36\text{ tanks}$ |
+| **Maximum Hull Cap** | $\ge 9,260$ | $25$ | $625\text{ u}$ | $2,500\text{ u}$ | $0.50\text{ tanks}$ |
+
+The 737-node reference ship has $R=11$. Its 1,190 m ascent to low orbit costs 328 hydrogen; a 4,000 m jump costs 1,100, and a 20,000 m jump costs 5,500.
 
 ### 3. Anti-Rocket Equation Scaling Advantage
 
 - **Fuel Storage**: Adds $+5,000\text{ units}$ of capacity linearly ($O(k)$) per `jumpdrive_tweaks:fuel_tank` node.
 - **ISRU Refinery Overhead**: An entire onboard refinery (Electrolyzer + Ice Melter + Inverter + Battery + 6 Solar Carriers + 12 Solar Wings + 2 Fuel Tanks) adds only $+29\text{ nodes}$.
-- **Marginal Cost**: Adding $+29\text{ nodes}$ to a 250-node ship does not increase $R$ ($R=8 \to 8$, $+0\text{ fuel}$ penalty). Even across tier transitions ($R=8 \to 9$), the marginal jump cost is $+200\text{ units}$ for a $1,000\text{m}$ jump, versus $+10,000\text{ units}$ added propellant storage.
+- **Marginal Cost**: Adding $+29\text{ nodes}$ to a 250-node ship does not increase $R$ ($R=8 \to 8$, $+0\text{ fuel}$ penalty). Even across tier transitions ($R=8 \to 9$), the marginal jump cost is $+25\text{ units}$ for a $1,000\text{m}$ jump, versus $+10,000\text{ units}$ added propellant storage.
 - **Result**: Larger, self-sufficient starships have vastly greater operational range and endurance margins than minimal hulls.
 
 ---

@@ -520,17 +520,18 @@ run_test("Fuel Isolation: Onboard fuel drawn strictly from ship's own attached t
 	station_tank_meta:set_string("fuel_type", "hydrogen")
 
 	local meta = minetest.get_meta(engine_pos)
-	meta:set_int("x", 100)
+	meta:set_int("x", 101)
 	meta:set_int("y", 1000)
 	meta:set_int("z", 0)
 	meta:set_int("powerstorage", 0) -- Depleted engine
 
 	-- Preflight check triggers fuel transfer
-	local preflight = jumpdrive.preflight_check(engine_pos, {x = 100, y = 1000, z = 0}, 5, "tester")
+	local preflight = jumpdrive.preflight_check(engine_pos, {x = 101, y = 1000, z = 0}, 5, "tester")
 	assert_true(preflight.success, "Preflight succeeded")
 
-	-- Verify ship tank was drained
-	assert_true(ship_tank_meta:get_int("fuel_amount") < 500, "Ship tank was drained")
+	-- Three scanned ship nodes give R=2: a 101 m jump needs 2,020 EU, rounded up to 6 hydrogen.
+	assert_eq(ship_tank_meta:get_int("fuel_amount"), 494, "Ship tank pays at 400 EU per hydrogen")
+	assert_eq(meta:get_int("powerstorage"), 2400, "Fuel transfer rounds up to cover the jump energy requirement")
 
 	-- Verify station tank was NOT touched
 	assert_eq(station_tank_meta:get_int("fuel_amount"), 2000, "Station tank was NOT touched")
