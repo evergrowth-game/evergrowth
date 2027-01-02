@@ -1,10 +1,17 @@
 -- jumpdrive_tweaks/formspec.lua
 -- Diegetic, telemetry-driven flight computer interface for Jumpdrive
 
-local S = minetest.get_translator("jumpdrive_tweaks")
 local has_technic = minetest.get_modpath("technic")
+local max_nudge_step = 62000
 
 jumpdrive_tweaks = jumpdrive_tweaks or {}
+
+local function valid_nudge_step(value)
+	local step = tonumber(value)
+	if step and step >= 1 and step <= max_nudge_step and step == math.floor(step) then
+		return step
+	end
+end
 
 -- Helper to scan tanks for fuel readout (restricted to spacecraft nodes)
 local function get_fuel_telemetry(ship_scan)
@@ -28,7 +35,8 @@ local function get_fuel_telemetry(ship_scan)
 	for _, pos in ipairs(tank_positions) do
 		local tmeta = minetest.get_meta(pos)
 		local amt = tmeta:get_int("fuel_amount")
-		local cap = tmeta:get_int("capacity") or 5000
+		local cap = tmeta:get_int("capacity")
+		if cap <= 0 then cap = 5000 end
 		local ftype = tmeta:get_string("fuel_type")
 
 		total_fuel = total_fuel + amt
@@ -69,7 +77,7 @@ jumpdrive.update_formspec = function(meta, pos)
 	}
 
 	-- Fuel telemetry strictly from ship's tanks
-	local fuel_amount, fuel_cap, fuel_type = get_fuel_telemetry(ship_scan)
+	local fuel_amount, fuel_cap = get_fuel_telemetry(ship_scan)
 	local fuel_pct = (fuel_cap > 0) and math.min(100, math.floor((fuel_amount / fuel_cap) * 100)) or 0
 
 	-- Target calculation
@@ -78,38 +86,92 @@ jumpdrive.update_formspec = function(meta, pos)
 	local power_req = (pos and jumpdrive_tweaks.calculate_ship_power) and math.floor(jumpdrive_tweaks.calculate_ship_power(ship_scan, distance)) or 0
 
 	-- Area safety check
-	local status_text = "STATUS: STANDBY"
-	local status_color = "#38bdf8" -- Cyan
+	local status_text = "STANDBY"
+	local status_color = "#38bdf8"
+	local status_detail = "Choose a destination to review the route and energy cost."
+	local route_guidance = "Vertical below Y=1,000; horizontal travel requires orbit."
+	local tank_hydrogen_needed = math.ceil(math.max(0, power_req - powerstorage) / 400)
+	local projected_fuel = math.max(0, fuel_amount - tank_hydrogen_needed)
+	local tank_fuel_detail
+	if tank_hydrogen_needed <= fuel_amount then
+		tank_fuel_detail = string.format("H2 draw: %d; left: %d", tank_hydrogen_needed, projected_fuel)
+	else
+		tank_fuel_detail = string.format("H2 need: %d; have: %d; short %d",
+			tank_hydrogen_needed, fuel_amount, tank_hydrogen_needed - fuel_amount)
+	end
 
 	if pos then
 		local delta_vec = vector.subtract(target_pos, pos)
 		local is_empty, empty_msg = jumpdrive_tweaks.is_ship_target_empty(ship_scan, delta_vec)
 
-		if pos.y < 1000 and target_pos.y >= 1000 and not ship_scan.ship_stand_y then
-			status_text = "LAUNCH STANDS REQUIRED"
-			status_color = "#f59e0b" -- Amber
-		elseif pos.y < 1000 and target_pos.y >= 1000 and ship_scan.ship_stand_error then
-			status_text = "INVALID LAUNCH STANDS"
-			status_color = "#ef4444" -- Red
+		if target_pos.y < 1000 and pos.y < 1000 and (pos.x ~= target_pos.x or pos.z ~= target_pos.z) then
+			route_guidance = "Surface: vertical only. Set X/Z to the ship or ascend first."
+		elseif pos.y < 1000 and target_pos.y >= 1000 then
+			route_guidance = "Launch: ascend vertically to Y >= 1,000 before traveling sideways."
+		elseif pos.y >= 1000 and target_pos.y < 1000 then
+			route_guidance = "Landing: align above the site in orbit, then descend vertically."
+		end
+
+		if distance == 0 then
+			status_text = "NOT READY - SAME POSITION"
+			status_color = "#f59e0b"
+			status_detail = "Choose a destination different from the current engine position."
 		elseif (pos.y < 1000 or target_pos.y < 1000) and (pos.x ~= target_pos.x or pos.z ~= target_pos.z) then
 			if pos.y < 1000 and target_pos.y < 1000 then
-				status_text = "ATMOSPHERIC LOCK: VERTICAL ONLY (Y<1000)"
+				status_text = "BLOCKED - SURFACE ROUTE"
+				status_detail = "Set X/Z to the ship position or ascend vertically to orbit first."
 			elseif pos.y < 1000 then
-				status_text = "LAUNCH LOCK: VERTICAL ASCENT ONLY"
+				status_text = "BLOCKED - OBLIQUE ASCENT"
+				status_detail = "Ascend vertically to Y >= 1,000 before changing X/Z."
 			else
-				status_text = "ENTRY LOCK: ALIGN IN ORBIT BEFORE DESCENT"
+				status_text = "BLOCKED - OBLIQUE LANDING"
+				status_detail = "Align above the site in orbit before vertical descent."
 			end
-			status_color = "#f59e0b" -- Amber
+			status_color = "#f59e0b"
+		elseif pos.y < 1000 and target_pos.y >= 1000 and not ship_scan.ship_stand_y then
+			status_text = "BLOCKED - LAUNCH STANDS REQUIRED"
+			status_detail = "Place Spacecraft Stands beneath the ship's feet before surface launch."
+			status_color = "#f59e0b"
+		elseif pos.y < 1000 and target_pos.y >= 1000 and ship_scan.ship_stand_error then
+			status_text = "BLOCKED - INVALID LAUNCH STANDS"
+			status_detail = "Correct stand placement: " .. minetest.formspec_escape(ship_scan.ship_stand_error)
+			status_color = "#ef4444"
+		elseif not is_empty and empty_msg ~= "uncharted" then
+			status_text = "BLOCKED - DESTINATION OCCUPIED"
+			status_detail = "Choose an empty destination or clear its target volume."
+			status_color = "#ef4444"
+		elseif powerstorage < power_req and power_req > max_powerstorage then
+			status_text = "BLOCKED - DRIVE CAPACITY TOO LOW"
+			status_detail = "Shorten the route, reduce ship mass, or increase drive capacity."
+			status_color = "#ef4444"
+		elseif tank_hydrogen_needed > fuel_amount then
+			status_text = "BLOCKED - INSUFFICIENT TANK PROPELLANT"
+			status_detail = "Refill attached tanks or add registered fuel to drive slots."
+			status_color = "#ef4444"
 		elseif is_empty then
-			status_text = "CLEAR FOR TRANSIT"
-			status_color = "#10b981" -- Emerald green
+			status_text = "READY - CLEAR FOR TRANSIT"
+			status_detail = "Jump checks will run again on the server when you engage the drive."
+			status_color = "#10b981"
 		elseif empty_msg == "uncharted" then
-			status_text = "SECTOR UNCHARTED (AUTO-GEN READY)"
-			status_color = "#f59e0b" -- Amber
+			status_text = "ROUTE AVAILABLE - UNCHARTED SECTOR"
+			status_detail = "The destination area will be generated before transit."
+			status_color = "#f59e0b"
 		else
-			status_text = "HAZARD: DESTINATION OCCUPIED"
-			status_color = "#ef4444" -- Red
+			status_text = "BLOCKED - DESTINATION OCCUPIED"
+			status_detail = "Choose an empty destination or clear its target volume."
+			status_color = "#ef4444"
 		end
+	end
+
+	local action_state = "STANDBY"
+	if status_text:find("^BLOCKED") then
+		action_state = "BLOCKED"
+	elseif status_text:find("^NOT READY") then
+		action_state = "NOT READY"
+	elseif status_text:find("^READY") then
+		action_state = "READY"
+	elseif status_text:find("^ROUTE AVAILABLE") then
+		action_state = "ROUTE AVAILABLE"
 	end
 
 	-- Build Beacon Dropdown entries (with deterministic sorting and stale-entry pruning)
@@ -122,83 +184,101 @@ jumpdrive.update_formspec = function(meta, pos)
 
 	local beacon_dropdown_str = table.concat(beacon_items, ",")
 
-	-- Formspec Layout (Spacious 15.5x14.8 formspec_version[4] grid with full inventory clearance)
+	local nudge_step = meta:get_int("nudge_step")
+	if nudge_step < 1 then nudge_step = 500 end
+
+	-- Shared engine and bridge layout; keep inventory lists tied to the engine node.
 	local inv_loc = pos and string.format("nodemeta:%d,%d,%d", pos.x, pos.y, pos.z) or "context"
 	local formspec =
 		"formspec_version[4]" ..
-		"size[15.5,14.8]" ..
-		"bgcolor[#0a0f18;true]" ..
+		"size[17,15.7]" ..
+		"bgcolor[#0a0f18;true;#101826]" ..
 
-		-- Button Styles
-		"style[jump;bgcolor=#047857;textcolor=#ffffff]" ..
-		"style[show,reset,save;bgcolor=#1e293b;textcolor=#ffffff]" ..
+		"style[jump;bgcolor=#047857;textcolor=#ffffff;font=bold]" ..
+		"style[show,reset,save,read_book,write_book;bgcolor=#1e293b;textcolor=#cbd5e1]" ..
 		"style[preset_surface,preset_orbit,preset_asteroids,preset_mars,preset_deep,preset_void;bgcolor=#1e293b;textcolor=#38bdf8]" ..
 		"style[nudge_x_neg,nudge_x_pos,nudge_y_neg,nudge_y_pos,nudge_z_neg,nudge_z_pos;bgcolor=#1e293b;textcolor=#f59e0b]" ..
 		"style[plot_beacon;bgcolor=#0284c7;textcolor=#ffffff]" ..
 
-		-- 1. TOP TELEMETRY & DIAGNOSTICS HEADER
-		"box[0.5,0.4;14.5,2.4;#101826]" ..
-		"label[0.8,0.8;STARSHIP PROPULSION & NAVIGATION CONSOLE]" ..
-		"label[9.2,0.8;" .. minetest.colorize(status_color, status_text) .. "]" ..
+		"box[0.4,0.3;16.2,2.5;#101826]" ..
+		"label[0.7,0.55;FLIGHT COMPUTER]" ..
+		"label[0.7,0.95;" .. minetest.colorize(status_color, status_text) .. "]" ..
+		"label[0.7,1.35;" .. status_detail .. "]" ..
 
-		"label[0.8,1.4;Power Storage: " .. minetest.colorize("#38bdf8", string.format("%d / %d EU (%d%%)", powerstorage, max_powerstorage, power_pct)) .. "]" ..
-		"label[0.8,1.9;Propellant Tanks: " .. minetest.colorize("#38bdf8", string.format("%d / %d units [%s] (%d%%)", fuel_amount, fuel_cap, fuel_type, fuel_pct)) .. "]" ..
-		"label[0.8,2.4;Hull Structure: " .. minetest.colorize("#38bdf8", string.format("%d Nodes (%d Backbone)", ship_scan.node_count, ship_scan.backbone_count)) .. "]" ..
+		"label[0.7,1.85;Jump: " .. minetest.colorize("#38bdf8", string.format("%dm / %d EU (R=%d)", distance, power_req, ship_scan.effective_radius)) .. "]" ..
+		"label[0.7,2.3;Stored EU: " .. minetest.colorize("#38bdf8", string.format("%d / %d (%d%%)", powerstorage, max_powerstorage, power_pct)) .. "]" ..
 
-		"label[8.0,1.4;Target Distance: " .. minetest.colorize("#38bdf8", string.format("%dm", distance)) .. "]" ..
-		"label[8.0,1.9;Energy Required: " .. minetest.colorize("#38bdf8", string.format("%d EU (Rating: R=%d)", power_req, ship_scan.effective_radius)) .. "]" ..
-		"label[8.0,2.4;Hull Geometry: " .. minetest.colorize("#f59e0b", string.format("Span %d×%d×%d", ship_scan.size.x, ship_scan.size.y, ship_scan.size.z)) .. "]" ..
+		"label[6.1,1.85;Tank H2: " .. minetest.colorize("#38bdf8", string.format("%d / %d (%d%%)", fuel_amount, fuel_cap, fuel_pct)) .. "]" ..
+		"label[6.1,2.3;" .. minetest.colorize(tank_hydrogen_needed > fuel_amount and "#ef4444" or "#38bdf8", tank_fuel_detail) .. "]" ..
 
-		-- 2. MIDDLE LEFT: DESTINATION COORDINATES & PRESETS
-		"box[0.5,3.0;7.1,4.2;#132034]" ..
-		"label[0.8,3.4;DESTINATION COORDINATES & PRESETS]" ..
+		"label[11.6,1.85;Ship size: " .. minetest.colorize("#38bdf8", string.format("%d x %d x %d nodes", ship_scan.size.x, ship_scan.size.y, ship_scan.size.z)) .. "]" ..
+		"label[11.6,2.3;" .. minetest.colorize("#f59e0b", string.format("R=%d | %d nodes / %d backbone", ship_scan.effective_radius, ship_scan.node_count, ship_scan.backbone_count)) .. "]" ..
 
-		"field[0.8,3.8;1.3,0.7;x;X;" .. current_x .. "]" ..
-		"field[2.3,3.8;1.3,0.7;y;Y;" .. current_y .. "]" ..
-		"field[3.8,3.8;1.3,0.7;z;Z;" .. current_z .. "]" ..
-		"field[5.3,3.8;1.8,0.7;radius;Radius;" .. radius .. "]" ..
+		"box[0.4,3.05;8.0,5.05;#132034]" ..
+		"label[0.7,3.35;DESTINATION]" ..
+		"field[0.7,3.7;1.45,0.7;x;X;" .. current_x .. "]" ..
+		"field[2.3,3.7;1.45,0.7;y;Y;" .. current_y .. "]" ..
+		"field[3.9,3.7;1.45,0.7;z;Z;" .. current_z .. "]" ..
+		"field[5.6,3.7;2.1,0.7;radius;Jump Radius;" .. radius .. "]" ..
+		"label[0.7,4.55;Jump Radius controls the node volume moved, not measured ship dimensions.]" ..
+		"label[0.7,4.95;Engine: " .. string.format("%d, %d, %d", pos and pos.x or 0, pos and pos.y or 0, pos and pos.z or 0) ..
+			"  Target: " .. string.format("%d, %d, %d", current_x, current_y, current_z) .. "]" ..
+		"label[0.7,5.3;Axis change: " ..
+			string.format("%+d, %+d, %+d", pos and current_x - pos.x or 0, pos and current_y - pos.y or 0, pos and current_z - pos.z or 0) .. "]" ..
+		"label[0.7,5.6;" .. route_guidance .. "]" ..
 
-		"label[0.8,4.7;Orbital Waypoint Presets:]" ..
-		"button[0.8,5.0;3.1,0.6;preset_surface;Surface (Y=20)]" ..
-		"button[4.1,5.0;3.1,0.6;preset_orbit;Low Orbit (1200)]" ..
-		"button[0.8,5.7;3.1,0.6;preset_asteroids;Asteroids (5200)]" ..
-		"button[4.1,5.7;3.1,0.6;preset_mars;Mars Orbit (6200)]" ..
-		"button[0.8,6.4;3.1,0.6;preset_deep;Deep Space (10k)]" ..
-		"button[4.1,6.4;3.1,0.6;preset_void;Outer Void (20k)]" ..
+		"label[0.7,5.95;PRESETS]" ..
+		"button[0.7,6.2;3.1,0.55;preset_surface;Surface (Y=20)]" ..
+		"button[4.1,6.2;3.5,0.55;preset_orbit;Low Orbit (Y=1,200)]" ..
+		"button[0.7,6.85;3.1,0.55;preset_asteroids;Asteroids (Y=5,200)]" ..
+		"button[4.1,6.85;3.5,0.55;preset_mars;Mars Orbit (Y=6,200)]" ..
+		"button[0.7,7.5;3.1,0.55;preset_deep;Deep Space (Y=10k)]" ..
+		"button[4.1,7.5;3.5,0.55;preset_void;Outer Void (Y=20k)]" ..
 
-		-- 3. MIDDLE RIGHT: DIRECTIONAL VECTOR NUDGE & BEACONS
-		"box[7.9,3.0;7.1,4.2;#132034]" ..
-		"label[8.2,3.4;DIRECTIONAL VECTOR NUDGE & BEACONS]" ..
+		"box[8.7,3.05;7.9,5.05;#132034]" ..
+		"label[9.0,3.35;ADJUST TARGET]" ..
+		"field[9.0,3.75;2.3,0.7;step;Step (nodes);" .. nudge_step .. "]" ..
+		"button[12.0,3.75;1.8,0.62;nudge_y_pos;Up (+Y)]" ..
+		"button[14.0,3.75;1.8,0.62;nudge_y_neg;Down (-Y)]" ..
+		"button[10.8,4.5;1.8,0.62;nudge_z_neg;North (-Z)]" ..
+		"button[8.9,5.2;1.8,0.62;nudge_x_neg;West (-X)]" ..
+		"button[12.7,5.2;1.8,0.62;nudge_x_pos;East (+X)]" ..
+		"button[10.8,5.9;1.8,0.62;nudge_z_pos;South (+Z)]" ..
+		"label[9.0,6.65;BEACON]" ..
+		"dropdown[9.0,6.9;5.7,0.65;beacon_select;" .. beacon_dropdown_str .. ";1]" ..
+		"button[14.9,6.9;1.35,0.65;plot_beacon;Plot]" ..
 
-		"button[8.2,3.8;3.1,0.6;nudge_y_neg;-250 Y (Down)]" ..
-		"button[11.5,3.8;3.1,0.6;nudge_y_pos;+250 Y (Up)]" ..
+		"label[0.5,8.25;DRIVE FUEL & BOOKMARK SLOTS]" ..
+		"label[0.5,8.6;Registered fuel here charges stored EU. This is separate from spacecraft tank propellant.]" ..
+		"list[" .. inv_loc .. ";main;0.5,9.0;8,1;]" ..
+		"button[0.5,9.8;2.5,0.65;write_book;Write coordinates]" ..
+		"button[3.15,9.8;2.5,0.65;read_book;Read bookmark]" ..
 
-		"button[8.2,4.5;1.5,0.6;nudge_x_neg;-500 X (W)]" ..
-		"button[9.9,4.5;1.5,0.6;nudge_x_pos;+500 X (E)]" ..
-		"button[11.6,4.5;1.5,0.6;nudge_z_neg;-500 Z (S)]" ..
-		"button[13.3,4.5;1.5,0.6;nudge_z_pos;+500 Z (N)]" ..
-
-		"label[8.2,5.4;Lock Navigation Beacon:]" ..
-		"dropdown[8.2,5.7;5.0,0.7;beacon_select;" .. beacon_dropdown_str .. ";1]" ..
-		"button[13.4,5.7;1.2,0.7;plot_beacon;Plot]" ..
-
-		-- 4. BOTTOM INVENTORIES & ACTION CONTROLS (Isolated columns to avoid overlap)
-		"label[0.5,7.5;Engine Buffer Inventory:]" ..
-		"list[" .. inv_loc .. ";main;0.5,7.8;8,1;]" ..
-		"label[0.5,9.0;Player Cargo Inventory:]" ..
-		"list[current_player;main;0.5,9.3;8,4;]" ..
+		"label[0.5,10.7;PLAYER INVENTORY]" ..
+		"list[current_player;main;0.5,11.0;8,4;]" ..
 		"listring[" .. inv_loc .. ";main]" ..
 		"listring[current_player;main]" ..
 
-		"button_exit[10.6,7.8;4.4,1.2;jump;ENGAGE JUMP DRIVE]" ..
-		"button[10.6,9.4;4.4,0.9;show;PROJECT BOUNDS]" ..
-		"button[10.6,10.6;4.4,0.9;reset;RESET COORDS]" ..
-		"button[10.6,11.8;4.4,0.9;save;SAVE SETTINGS]"
+		(has_technic and (
+			"label[9.0,8.25;DRIVE UPGRADES - capacity includes installed upgrades]" ..
+			"list[" .. inv_loc .. ";upgrade;9.0,8.9;4,1;]" ..
+			"label[9.0,9.65;Energy crystals change EU capacity; control logic changes power demand.]" or "")) ..
+
+		"label[9.0,10.2;Launch: " .. minetest.colorize(status_color, action_state) .. "]" ..
+		"label[13.0,10.2;Cost: " .. minetest.colorize("#38bdf8", string.format("%d EU", power_req)) .. "]" ..
+		"button_exit[9.0,10.65;7.2,1.0;jump;ENGAGE JUMP DRIVE]" ..
+		"button[9.0,11.9;2.25,0.7;show;Preview bounds]" ..
+		"button[11.4,11.9;2.25,0.7;reset;Reset target]" ..
+		"button[13.8,11.9;2.4,0.7;save;Save destination]" ..
+		"label[9.0,12.85;Bounds preview draws source (green) and destination (red) in-world when vizlib is available.]" ..
+		"label[9.0,13.3;Save destination stores these coordinates and Jump Radius on the drive.]" ..
+
+		"label[0.5,15.0;Destination changes are retained by the engine; jump preflight is always checked server-side.]"
 
 	meta:set_string("formspec", formspec)
 end
 
--- Helper to sanitize and sync coordinate fields from form input
+-- Sync coordinates, Jump Radius, and the optional nudge step from form input
 local function sync_coords_from_fields(meta, fields)
 	local x = tonumber(fields.x)
 	local y = tonumber(fields.y)
@@ -211,6 +291,10 @@ local function sync_coords_from_fields(meta, fields)
 	if radius and radius >= 1 then
 		local max_r = jumpdrive.config and jumpdrive.config.max_radius or 30
 		meta:set_int("radius", math.min(radius, max_r))
+	end
+	local step = valid_nudge_step(fields.step)
+	if step then
+		meta:set_int("nudge_step", step)
 	end
 end
 
@@ -235,25 +319,47 @@ function jumpdrive_tweaks.handle_flight_fields(pos, fields, sender, is_bridge, f
 		return
 	end
 
+	if fields.write_book then
+		sync_coords_from_fields(meta, fields)
+		jumpdrive.write_to_book(pos, sender)
+		refresh_ui()
+		return
+	elseif fields.read_book then
+		sync_coords_from_fields(meta, fields)
+		jumpdrive.read_from_book(pos)
+		refresh_ui()
+		return
+	end
+
 	-- Handle Show / Project Bounds Button
 	if fields.show then
+		sync_coords_from_fields(meta, fields)
 		local ship_scan = jumpdrive_tweaks.scan_spacecraft(pos)
 		local target_pos = {x = meta:get_int("x"), y = meta:get_int("y"), z = meta:get_int("z")}
 		local delta_vec = vector.subtract(target_pos, pos)
 		local target_min = vector.add(ship_scan.min_pos, delta_vec)
 		local target_max = vector.add(ship_scan.max_pos, delta_vec)
 
-		if minetest.get_modpath("vizlib") and vizlib and type(vizlib.draw_box) == "function" then
+		local can_draw_bounds = minetest.get_modpath("vizlib") and vizlib and type(vizlib.draw_box) == "function"
+		if can_draw_bounds then
 			vizlib.draw_box(ship_scan.min_pos, ship_scan.max_pos, { color = "#00ff00", player = sender })
 			vizlib.draw_box(target_min, target_max, { color = "#ff0000", player = sender })
 		end
 		if playername ~= "" then
-			minetest.chat_send_player(playername, string.format("Spacecraft Bounds: %d nodes (%d backbone) spanning [%d,%d,%d] to [%d,%d,%d] (%d×%d×%d)",
-				ship_scan.node_count, ship_scan.backbone_count,
-				ship_scan.min_pos.x, ship_scan.min_pos.y, ship_scan.min_pos.z,
-				ship_scan.max_pos.x, ship_scan.max_pos.y, ship_scan.max_pos.z,
-				ship_scan.size.x, ship_scan.size.y, ship_scan.size.z))
+			if can_draw_bounds then
+				minetest.chat_send_player(playername, string.format("Bounds shown: green = source, red = destination. Ship spans [%d,%d,%d] to [%d,%d,%d] (%d x %d x %d; %d nodes, %d backbone).",
+					ship_scan.min_pos.x, ship_scan.min_pos.y, ship_scan.min_pos.z,
+					ship_scan.max_pos.x, ship_scan.max_pos.y, ship_scan.max_pos.z,
+					ship_scan.size.x, ship_scan.size.y, ship_scan.size.z,
+					ship_scan.node_count, ship_scan.backbone_count))
+			else
+				minetest.chat_send_player(playername, string.format("Bounds visualization unavailable (vizlib missing). Ship bounds: [%d,%d,%d] to [%d,%d,%d] (%d x %d x %d).",
+					ship_scan.min_pos.x, ship_scan.min_pos.y, ship_scan.min_pos.z,
+					ship_scan.max_pos.x, ship_scan.max_pos.y, ship_scan.max_pos.z,
+					ship_scan.size.x, ship_scan.size.y, ship_scan.size.z))
+			end
 		end
+		refresh_ui()
 		return
 	end
 
@@ -307,29 +413,38 @@ function jumpdrive_tweaks.handle_flight_fields(pos, fields, sender, is_bridge, f
 		return
 	end
 
-	-- Handle relative vector nudges
-	if fields.nudge_x_pos then
-		meta:set_int("x", jumpdrive.sanitize_coord(meta:get_int("x") + 500))
-		refresh_ui()
-		return
-	elseif fields.nudge_x_neg then
-		meta:set_int("x", jumpdrive.sanitize_coord(meta:get_int("x") - 500))
-		refresh_ui()
-		return
-	elseif fields.nudge_y_pos then
-		meta:set_int("y", jumpdrive.sanitize_coord(meta:get_int("y") + 250))
-		refresh_ui()
-		return
-	elseif fields.nudge_y_neg then
-		meta:set_int("y", jumpdrive.sanitize_coord(meta:get_int("y") - 250))
-		refresh_ui()
-		return
-	elseif fields.nudge_z_pos then
-		meta:set_int("z", jumpdrive.sanitize_coord(meta:get_int("z") + 500))
-		refresh_ui()
-		return
-	elseif fields.nudge_z_neg then
-		meta:set_int("z", jumpdrive.sanitize_coord(meta:get_int("z") - 500))
+	-- Handle relative target nudges using the selected positive whole-number step.
+	local function get_nudge_step()
+		if fields.step ~= nil then
+			return valid_nudge_step(fields.step)
+		end
+		local step = valid_nudge_step(meta:get_int("nudge_step"))
+		if step then
+			return step
+		end
+		return 500
+	end
+
+	local has_nudge = fields.nudge_x_pos or fields.nudge_x_neg or fields.nudge_y_pos
+		or fields.nudge_y_neg or fields.nudge_z_pos or fields.nudge_z_neg
+	if has_nudge then
+		local step = get_nudge_step()
+		if not step then
+			if playername ~= "" then
+				minetest.chat_send_player(playername, "Step must be a whole number from 1 to 62,000.")
+			end
+			refresh_ui()
+			return
+		end
+		local offset = fields.nudge_x_pos and {x = step, y = 0, z = 0}
+			or fields.nudge_x_neg and {x = -step, y = 0, z = 0}
+			or fields.nudge_y_pos and {x = 0, y = step, z = 0}
+			or fields.nudge_y_neg and {x = 0, y = -step, z = 0}
+			or fields.nudge_z_pos and {x = 0, y = 0, z = step}
+			or {x = 0, y = 0, z = -step}
+		meta:set_int("x", jumpdrive.sanitize_coord(meta:get_int("x") + offset.x))
+		meta:set_int("y", jumpdrive.sanitize_coord(meta:get_int("y") + offset.y))
+		meta:set_int("z", jumpdrive.sanitize_coord(meta:get_int("z") + offset.z))
 		refresh_ui()
 		return
 	end

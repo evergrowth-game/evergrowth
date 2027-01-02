@@ -478,6 +478,135 @@ run_test("Bare-Hand Punch Jump Ignition & Dig Protection", function()
 	assert_eq(last_executed_jump_pos, engine_pos, "Bare-hand punch executes jump")
 end)
 
+-- Test 9: Editable target step and standard Minetest compass directions
+run_test("Flight Computer Target Nudge Directions and Step", function()
+	local engine_pos = {x = 5000, y = 1200, z = 5000}
+	local player = create_mock_player("Pilot", engine_pos)
+	local meta = minetest.get_meta(engine_pos)
+	meta:set_int("x", 1000)
+	meta:set_int("y", 2000)
+	meta:set_int("z", 3000)
+
+	local nudges = {
+		{field = "nudge_x_pos", x = 1125, y = 2000, z = 3000},
+		{field = "nudge_x_neg", x = 1000, y = 2000, z = 3000},
+		{field = "nudge_z_neg", x = 1000, y = 2000, z = 2875},
+		{field = "nudge_z_pos", x = 1000, y = 2000, z = 3000},
+		{field = "nudge_y_pos", x = 1000, y = 2125, z = 3000},
+		{field = "nudge_y_neg", x = 1000, y = 2000, z = 3000},
+	}
+
+	for _, nudge in ipairs(nudges) do
+		jumpdrive_tweaks.handle_flight_fields(engine_pos, {
+			step = "125",
+			[nudge.field] = true,
+		}, player, false, "")
+		assert_eq(meta:get_int("x"), nudge.x, nudge.field .. " target X")
+		assert_eq(meta:get_int("y"), nudge.y, nudge.field .. " target Y")
+		assert_eq(meta:get_int("z"), nudge.z, nudge.field .. " target Z")
+	end
+
+	assert_eq(meta:get_int("nudge_step"), 125, "Selected step remains stored after nudging")
+	assert_eq(engine_pos.x, 5000, "Nudging does not move the engine")
+	assert_eq(engine_pos.y, 1200, "Nudging does not move the engine")
+	assert_eq(engine_pos.z, 5000, "Nudging does not move the engine")
+end)
+
+-- Test 10: Reject invalid nudge step without changing the destination
+run_test("Flight Computer Rejects Invalid Nudge Step", function()
+	local engine_pos = {x = 6000, y = 1200, z = 6000}
+	local player = create_mock_player("Pilot", engine_pos)
+	local meta = minetest.get_meta(engine_pos)
+	meta:set_int("x", 1000)
+	meta:set_int("y", 2000)
+	meta:set_int("z", 3000)
+	chat_messages = {}
+
+	jumpdrive_tweaks.handle_flight_fields(engine_pos, {
+		step = "0",
+		nudge_x_pos = true,
+	}, player, false, "")
+
+	assert_eq(meta:get_int("x"), 1000, "Invalid step does not change target X")
+	assert_true(#chat_messages > 0, "Invalid step displays an explanation")
+	assert_true(chat_messages[#chat_messages].message:find("whole number") ~= nil, "Invalid step message explains accepted input")
+end)
+
+-- Test 11: Tank draw uses stored EU, upward rounding, and attached tanks only
+run_test("Flight Computer Tank Hydrogen Estimate", function()
+	local engine_pos = {x = 7000, y = 1200, z = 7000}
+	local attached_tank = {x = 7001, y = 1200, z = 7000}
+	local unattached_tank = {x = 7002, y = 1200, z = 7000}
+	local meta = minetest.get_meta(engine_pos)
+	local tank_meta = minetest.get_meta(attached_tank)
+	local unattached_meta = minetest.get_meta(unattached_tank)
+	local original_scan = jumpdrive_tweaks.scan_spacecraft
+	local original_power_calculation = jumpdrive_tweaks.calculate_ship_power
+
+	meta:set_int("x", engine_pos.x + 81)
+	meta:set_int("y", engine_pos.y)
+	meta:set_int("z", engine_pos.z)
+	meta:set_int("powerstorage", 500)
+	meta:set_int("max_powerstorage", 10000)
+	tank_meta:set_int("fuel_amount", 20)
+	tank_meta:set_int("capacity", 100)
+	tank_meta:set_string("fuel_type", "techage:hydrogen")
+	unattached_meta:set_int("fuel_amount", 100)
+	unattached_meta:set_int("capacity", 100)
+
+	jumpdrive_tweaks.scan_spacecraft = function()
+		return {
+			nodes = {engine_pos, attached_tank, unattached_tank},
+			fuel_tanks = {attached_tank},
+			size = {x = 1, y = 1, z = 1},
+			effective_radius = 5,
+			node_count = 1,
+			backbone_count = 1,
+			min_pos = engine_pos,
+			max_pos = engine_pos,
+		}
+	end
+	jumpdrive_tweaks.calculate_ship_power = function(ship_scan, distance)
+		return 10 * distance * ship_scan.effective_radius
+	end
+
+	jumpdrive.update_formspec(meta, engine_pos)
+	local formspec = meta:get_string("formspec")
+	assert_true(formspec:find("H2 draw: 9; left: 11", 1, true) ~= nil,
+		"Tank draw rounds up 3,550 EU after accounting for 500 stored EU")
+
+	tank_meta:set_int("fuel_amount", 8)
+	jumpdrive.update_formspec(meta, engine_pos)
+	formspec = meta:get_string("formspec")
+	assert_true(formspec:find("H2 need: 9; have: 8; short 1", 1, true) ~= nil,
+		"Insufficient attached tank fuel displays required, available, and short hydrogen")
+
+	jumpdrive_tweaks.scan_spacecraft = original_scan
+	jumpdrive_tweaks.calculate_ship_power = original_power_calculation
+end)
+
+-- Test 12: Bounds preview uses the fields currently shown in the form
+run_test("Flight Computer Bounds Preview Uses Current Destination", function()
+	local engine_pos = {x = 8000, y = 1200, z = 8000}
+	local player = create_mock_player("Pilot", engine_pos)
+	local meta = minetest.get_meta(engine_pos)
+
+	jumpdrive_tweaks.handle_flight_fields(engine_pos, {
+		x = "8100",
+		y = "1300",
+		z = "7900",
+		radius = "7",
+		show = true,
+	}, player, false, "")
+
+	assert_eq(meta:get_int("x"), 8100, "Bounds preview keeps entered destination X")
+	assert_eq(meta:get_int("y"), 1300, "Bounds preview keeps entered destination Y")
+	assert_eq(meta:get_int("z"), 7900, "Bounds preview keeps entered destination Z")
+	assert_eq(meta:get_int("radius"), 7, "Bounds preview keeps entered Jump Radius")
+	assert_true(chat_messages[#chat_messages].message:find("Bounds visualization unavailable", 1, true) ~= nil,
+		"Missing optional visualization gives useful feedback")
+end)
+
 print(string.format("\nTest Results: %d passed, %d failed", tests_passed, tests_failed))
 if tests_failed > 0 then
 	os.exit(1)
