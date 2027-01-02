@@ -189,6 +189,14 @@ jumpdrive.update_formspec = function(meta, pos)
 
 	-- Shared engine and bridge layout; keep inventory lists tied to the engine node.
 	local inv_loc = pos and string.format("nodemeta:%d,%d,%d", pos.x, pos.y, pos.z) or "context"
+	local upgrade_formspec = ""
+	if has_technic then
+		upgrade_formspec =
+			"label[9.0,8.25;DRIVE UPGRADES - capacity includes installed upgrades]" ..
+			"list[" .. inv_loc .. ";upgrade;9.0,8.9;4,1;]" ..
+			"label[9.0,9.65;Energy crystals change EU capacity; control logic changes power demand.]"
+	end
+
 	local formspec =
 		"formspec_version[4]" ..
 		"size[17,15.7]" ..
@@ -259,10 +267,7 @@ jumpdrive.update_formspec = function(meta, pos)
 		"listring[" .. inv_loc .. ";main]" ..
 		"listring[current_player;main]" ..
 
-		(has_technic and (
-			"label[9.0,8.25;DRIVE UPGRADES - capacity includes installed upgrades]" ..
-			"list[" .. inv_loc .. ";upgrade;9.0,8.9;4,1;]" ..
-			"label[9.0,9.65;Energy crystals change EU capacity; control logic changes power demand.]" or "")) ..
+		upgrade_formspec ..
 
 		"label[9.0,10.2;Launch: " .. minetest.colorize(status_color, action_state) .. "]" ..
 		"label[13.0,10.2;Cost: " .. minetest.colorize("#38bdf8", string.format("%d EU", power_req)) .. "]" ..

@@ -607,6 +607,27 @@ run_test("Flight Computer Bounds Preview Uses Current Destination", function()
 		"Missing optional visualization gives useful feedback")
 end)
 
+-- Test 13: Flight computer still opens when optional Technic is not installed
+run_test("Flight Computer Form Without Technic", function()
+	local original_get_modpath = minetest.get_modpath
+	minetest.get_modpath = function(modname)
+		if modname == "technic" then return nil end
+		return original_get_modpath(modname)
+	end
+
+	dofile("mods/space_modpack/jumpdrive_tweaks/formspec.lua")
+	local engine_pos = {x = 9000, y = 1200, z = 9000}
+	local meta = minetest.get_meta(engine_pos)
+	jumpdrive.update_formspec(meta, engine_pos)
+	local formspec = meta:get_string("formspec")
+
+	minetest.get_modpath = original_get_modpath
+	dofile("mods/space_modpack/jumpdrive_tweaks/formspec.lua")
+
+	assert_true(type(formspec) == "string" and #formspec > 0, "Flight computer formspec is generated")
+	assert_true(formspec:find("DRIVE UPGRADES", 1, true) == nil, "Technic upgrade controls are omitted")
+end)
+
 print(string.format("\nTest Results: %d passed, %d failed", tests_passed, tests_failed))
 if tests_failed > 0 then
 	os.exit(1)
